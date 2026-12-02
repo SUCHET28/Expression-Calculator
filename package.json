@@ -1,0 +1,25 @@
+{
+  "name": "stackcalc",
+  "version": "1.0.0",
+  "description": "STACKCALC - Stack-Based Expression Calculator (DSA Capstone Project with C Engine, Node.js/Express Backend, and Interactive Visualization)",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "build:c": "mingw32-make -C c_engine",
+    "test:backend": "node tests/test_api.js"
+  },
+  "keywords": [
+    "stack",
+    "dsa",
+    "infix-to-postfix",
+    "postfix-evaluation",
+    "c-engine",
+    "express",
+    "calculator"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  }
+}

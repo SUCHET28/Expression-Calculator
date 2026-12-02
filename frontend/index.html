@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STACKCALC — Stack-Based Expression Calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <div class="brand">
+                <div class="logo-mark" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                        <rect x="4" y="19" width="20" height="5" rx="2" fill="currentColor" opacity="0.45"/>
+                        <rect x="4" y="12" width="20" height="5" rx="2" fill="currentColor" opacity="0.72"/>
+                        <rect x="4" y="5" width="20" height="5" rx="2" fill="currentColor"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="brand-title">STACKCALC</h1>
+                    <p class="brand-subtitle">C Stack Engine &bull; Infix &rarr; Postfix &rarr; Evaluation</p>
+                </div>
+            </div>
+
+            <nav class="nav-links" aria-label="Main navigation">
+                <a href="#calculator-section" class="nav-link active">Calculator</a>
+                <a href="#visualizer-section" class="nav-link">Stack Visualizer</a>
+                <a href="#trace-section" class="nav-link">Execution Trace</a>
+                <a href="#history-section" class="nav-link">History</a>
+                <a href="#theory-section" class="nav-link">DSA &amp; Complexity</a>
+            </nav>
+
+            <div class="header-actions">
+                <div id="engine-status-badge" class="status-pill status-checking" title="C Engine Status">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Checking C Engine...</span>
+                </div>
+                <button id="theme-toggle" class="icon-btn" type="button" title="Toggle theme" aria-label="Toggle dark or light theme">
+                    <span id="theme-icon">&#9790;</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        <!-- Top Workspace: Calculator + Results + Stack Visualizer -->
+        <section id="calculator-section" class="workspace-grid">
+            <!-- Left Column: Calculator & Results -->
+            <div class="glass-card calculator-card">
+                <div class="card-header">
+                    <div>
+                        <span class="badge-tag">C Engine Powered</span>
+                        <h2>Expression Input</h2>
+                    </div>
+                    <span class="hint-text">Press <kbd>Enter</kbd> to evaluate</span>
+                </div>
+
+                <div class="input-wrapper">
+                    <label for="expression-input" class="sr-only">Mathematical Expression</label>
+                    <input
+                        id="expression-input"
+                        type="text"
+                        class="expr-input"
+                        placeholder="e.g. (10 + 5) * 2"
+                        autocomplete="off"
+                        spellcheck="false"
+                        value="(10 + 5) * 2"
+                    >
+                    <button id="clear-input-x" class="input-clear-btn" type="button" title="Clear input">&times;</button>
+                </div>
+
+                <!-- Sample Expression Presets -->
+                <div class="presets-bar">
+                    <span class="presets-label">Samples:</span>
+                    <button type="button" class="preset-chip" data-expr="(10 + 5) * 2">(10 + 5) * 2</button>
+                    <button type="button" class="preset-chip" data-expr="10 + 5 * 2">10 + 5 * 2</button>
+                    <button type="button" class="preset-chip" data-expr="2 ^ 3 ^ 2">2 ^ 3 ^ 2</button>
+                    <button type="button" class="preset-chip" data-expr="3.5 * 2 + 25 % 4">3.5 * 2 + 25 % 4</button>
+                    <button type="button" class="preset-chip" data-expr="(-5 + 15) / 2">(-5 + 15) / 2</button>
+                    <button type="button" class="preset-chip chip-warn" data-expr="10 / 0">10 / 0 (Error)</button>
+                </div>
+
+                <!-- Keypad -->
+                <div class="keypad-grid" role="group" aria-label="Calculator keypad">
+                    <button type="button" class="key-btn key-util" data-action="clear">C</button>
+                    <button type="button" class="key-btn key-util" data-action="backspace">&#9003;</button>
+                    <button type="button" class="key-btn key-op" data-value="(">(</button>
+                    <button type="button" class="key-btn key-op" data-value=")">)</button>
+                    <button type="button" class="key-btn key-op" data-value="^">^</button>
+
+                    <button type="button" class="key-btn" data-value="7">7</button>
+                    <button type="button" class="key-btn" data-value="8">8</button>
+                    <button type="button" class="key-btn" data-value="9">9</button>
+                    <button type="button" class="key-btn key-op" data-value="/">/</button>
+                    <button type="button" class="key-btn key-op" data-value="%">%</button>
+
+                    <button type="button" class="key-btn" data-value="4">4</button>
+                    <button type="button" class="key-btn" data-value="5">5</button>
+                    <button type="button" class="key-btn" data-value="6">6</button>
+                    <button type="button" class="key-btn key-op" data-value="*">*</button>
+                    <button type="button" class="key-btn key-op" data-value="-">-</button>
+
+                    <button type="button" class="key-btn" data-value="1">1</button>
+                    <button type="button" class="key-btn" data-value="2">2</button>
+                    <button type="button" class="key-btn" data-value="3">3</button>
+                    <button type="button" class="key-btn key-op" data-value="+">+</button>
+                    <button type="button" class="key-btn key-convert" id="btn-convert" title="Convert to Postfix only">Postfix</button>
+
+                    <button type="button" class="key-btn key-zero" data-value="0">0</button>
+                    <button type="button" class="key-btn" data-value=".">.</button>
+                    <button type="button" class="key-btn key-calc" id="btn-calculate">=</button>
+                </div>
+
+                <!-- Results Section -->
+                <div class="results-panel" id="results-panel">
+                    <div id="error-banner" class="error-banner hidden" role="alert">
+                        <span class="error-icon">&#9888;</span>
+                        <span id="error-message"></span>
+                    </div>
+
+                    <div class="result-grid">
+                        <div class="result-box">
+                            <span class="result-label">Original Infix</span>
+                            <div id="res-infix" class="result-value mono">&mdash;</div>
+                        </div>
+                        <div class="result-box">
+                            <span class="result-label">Converted Postfix</span>
+                            <div id="res-postfix" class="result-value mono accent-cyan">&mdash;</div>
+                        </div>
+                        <div class="result-box result-box-highlight">
+                            <span class="result-label">Evaluated Answer</span>
+                            <div id="res-answer" class="result-answer mono">&mdash;</div>
+                        </div>
+                        <div class="result-meta-row">
+                            <div>
+                                <span class="meta-label">Status:</span>
+                                <span id="res-status" class="meta-badge">Ready</span>
+                            </div>
+                            <div>
+                                <span class="meta-label">C Engine Time:</span>
+                                <span id="res-time" class="mono">&mdash;</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Live Stack Visualization -->
+            <div id="visualizer-section" class="glass-card visualizer-card">
+                <div class="card-header">
+                    <div>
+                        <span class="badge-tag badge-emerald">LIFO Trace</span>
+                        <h2>Stack Visualization</h2>
+                    </div>
+                    <div id="viz-step-counter" class="step-counter mono">Step 0 / 0</div>
+                </div>
+
+                <!-- Phase & Operation Banner -->
+                <div class="viz-status-bar">
+                    <div class="viz-phase" id="viz-phase">Waiting for expression...</div>
+                    <span class="op-badge" id="viz-op-badge">IDLE</span>
+                </div>
+
+                <!-- Visual Stack Stage -->
+                <div class="stack-stage">
+                    <div class="stack-column-wrapper">
+                        <div class="stack-top-label" id="stack-top-label">top = -1 (EMPTY)</div>
+                        <div class="stack-container" id="stack-container" aria-live="polite">
+                            <div class="stack-empty-placeholder">Stack is empty</div>
+                        </div>
+                        <div class="stack-base">STACK BASE (index 0)</div>
+                    </div>
+
+                    <div class="viz-inspector">
+                        <div class="inspector-item">
+                            <span class="inspector-label">Current Token</span>
+                            <span class="inspector-val mono" id="viz-token">&mdash;</span>
+                        </div>
+                        <div class="inspector-item">
+                            <span class="inspector-label">Postfix Output</span>
+                            <span class="inspector-val mono accent-cyan" id="viz-postfix">&mdash;</span>
+                        </div>
+                        <div class="inspector-item">
+                            <span class="inspector-label">Intermediate Result</span>
+                            <span class="inspector-val mono accent-emerald" id="viz-intermediate">&mdash;</span>
+                        </div>
+                        <div class="inspector-item inspector-explanation">
+                            <span class="inspector-label">Operation Explanation</span>
+                            <p id="viz-explanation">Enter an expression and click <strong>=</strong> to watch the C Stack in action.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Playback Controls -->
+                <div class="playback-controls">
+                    <div class="playback-buttons">
+                        <button type="button" class="ctrl-btn" id="btn-first" title="First step">&#9198;</button>
+                        <button type="button" class="ctrl-btn" id="btn-prev" title="Previous step">&#9664; Prev</button>
+                        <button type="button" class="ctrl-btn ctrl-play" id="btn-play" title="Play / Pause">&#9654; Play</button>
+                        <button type="button" class="ctrl-btn" id="btn-next" title="Next step">Next &#9654;</button>
+                        <button type="button" class="ctrl-btn" id="btn-last" title="Last step">&#9197;</button>
+                    </div>
+                    <div class="speed-control">
+                        <label for="speed-select">Speed:</label>
+                        <select id="speed-select">
+                            <option value="1200">0.5x</option>
+                            <option value="700" selected>1x</option>
+                            <option value="320">2x</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="viz-progress-fill"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step-by-Step Execution Table -->
+        <section id="trace-section" class="glass-card section-block">
+            <div class="card-header">
+                <div>
+                    <span class="badge-tag">C Trace Output</span>
+                    <h2>Step-by-Step Execution Table</h2>
+                </div>
+                <span class="hint-text">Click any row to inspect that Stack state</span>
+            </div>
+            <div class="table-scroll">
+                <table class="trace-table">
+                    <thead>
+                        <tr>
+                            <th>Step</th>
+                            <th>Phase</th>
+                            <th>Current Token</th>
+                            <th>Stack State</th>
+                            <th>Operation</th>
+                            <th>Postfix / Result</th>
+                            <th>Explanation</th>
+                        </tr>
+                    </thead>
+                    <tbody id="trace-table-body">
+                        <tr>
+                            <td colspan="7" class="empty-table-cell">No execution trace yet. Evaluate an expression above.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Calculation History -->
+        <section id="history-section" class="glass-card section-block">
+            <div class="card-header">
+                <div>
+                    <span class="badge-tag badge-emerald">SQLite Database</span>
+                    <h2>Calculation History</h2>
+                </div>
+                <button type="button" id="btn-clear-history" class="btn-danger-outline">Clear All History</button>
+            </div>
+            <div id="history-list" class="history-list">
+                <p class="empty-history">No saved calculations yet.</p>
+            </div>
+        </section>
+
+        <!-- Theory, Algorithms & Complexity Analysis -->
+        <section id="theory-section" class="theory-grid">
+            <article class="glass-card theory-card">
+                <span class="badge-tag">Data Structure</span>
+                <h3>How Stack Works (LIFO)</h3>
+                <p>A <strong>Stack</strong> is a linear data structure following the <strong>Last-In, First-Out (LIFO)</strong> principle. Elements are inserted (<code>push</code>) and removed (<code>pop</code>) only from one end called the <code>top</code>.</p>
+                <ul class="clean-list">
+                    <li><code>initializeStack()</code> &mdash; Sets <code>top = -1</code></li>
+                    <li><code>push(item)</code> &mdash; Increments <code>top</code>, inserts element</li>
+                    <li><code>pop()</code> &mdash; Returns <code>items[top]</code>, decrements <code>top</code></li>
+                    <li><code>peek()</code> &mdash; Reads <code>items[top]</code> without removing</li>
+                    <li><code>isEmpty() / isFull()</code> &mdash; Checks underflow/overflow bounds</li>
+                </ul>
+            </article>
+
+            <article class="glass-card theory-card">
+                <span class="badge-tag">Notation</span>
+                <h3>Infix vs Postfix</h3>
+                <p><strong>Infix</strong> (<code>(10 + 5) * 2</code>) places operators between operands and requires parentheses and precedence rules.</p>
+                <p><strong>Postfix / RPN</strong> (<code>10 5 + 2 *</code>) places operators after their operands, eliminating parentheses and enabling single-pass left-to-right evaluation using a Stack.</p>
+                <div class="mini-example mono">
+                    Infix:&nbsp;&nbsp; 10 + 5 * 2<br>
+                    Postfix: 10 5 2 * + &rarr; 20
+                </div>
+            </article>
+
+            <article class="glass-card theory-card">
+                <span class="badge-tag badge-emerald">Complexity</span>
+                <h3>Time &amp; Space Complexity</h3>
+                <table class="complexity-table">
+                    <thead>
+                        <tr><th>Operation</th><th>Time</th><th>Space</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>push() / pop() / peek()</code></td><td class="mono accent-cyan">O(1)</td><td class="mono">O(1)</td></tr>
+                        <tr><td>Infix &rarr; Postfix Conversion</td><td class="mono accent-cyan">O(n)</td><td class="mono">O(n)</td></tr>
+                        <tr><td>Postfix Evaluation</td><td class="mono accent-cyan">O(n)</td><td class="mono">O(n)</td></tr>
+                        <tr><td>Auxiliary Stack Space</td><td class="mono">&mdash;</td><td class="mono accent-emerald">O(n)</td></tr>
+                    </tbody>
+                </table>
+                <p class="small-note">Why Stack over Queue? Operators and nested sub-expressions must resolve in reverse order of nesting (most recent first), which matches LIFO, not FIFO.</p>
+            </article>
+
+            <article class="glass-card theory-card">
+                <span class="badge-tag">Algorithm</span>
+                <h3>12-Step Execution Pipeline</h3>
+                <ol class="clean-ol">
+                    <li>Initialize Operator Stack</li>
+                    <li>Read &amp; tokenize infix expression</li>
+                    <li>Scan each token left-to-right</li>
+                    <li>Push operators &amp; <code>(</code> onto Stack</li>
+                    <li>Pop higher/equal precedence operators</li>
+                    <li>Generate postfix expression</li>
+                    <li>Initialize Evaluation Stack</li>
+                    <li>Push numeric operands</li>
+                    <li>Pop two operands on operator</li>
+                    <li>Perform arithmetic operation in C</li>
+                    <li>Push intermediate result</li>
+                    <li>Pop &amp; display final result</li>
+                </ol>
+            </article>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <span><strong>STACKCALC</strong> &mdash; Data Structures &amp; Applications (DSA) Academic Capstone</span>
+            <span>Core Engine: C (Manual Array Stack) &bull; API: Node.js + Express</span>
+        </div>
+    </footer>
+
+    <script src="js/calculator.js"></script>
+    <script src="js/visualization.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
